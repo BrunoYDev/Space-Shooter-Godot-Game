@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3 uid="uid://cwveu7udid36n"]
+
+[ext_resource type="Script" uid="uid://v7aix8q46j24" path="res://scenes/test_3d.gd" id="1_sr87j"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sr87j"]
+sky_top_color = Color(0.48215753, 0.7156788, 0.92950046, 1)
+sky_horizon_color = Color(0.8825195, 0.9331498, 0.9776052, 1)
+ground_horizon_color = Color(0.8825195, 0.9331498, 0.9776052, 1)
+
+[sub_resource type="Sky" id="Sky_psit6"]
+sky_material = SubResource("ProceduralSkyMaterial_sr87j")
+
+[sub_resource type="Environment" id="Environment_7yo4j"]
+background_mode = 2
+sky = SubResource("Sky_psit6")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sr87j"]
+albedo_color = Color(1, 0.6156863, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_psit6"]
+material = SubResource("StandardMaterial3D_sr87j")
+
+[node name="Test3D" type="Node3D"]
+script = ExtResource("1_sr87j")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_7yo4j")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.11781477, -0.9930356, 0, 0.9930356, 0.11781477, -2.2233367, 0.0029912293, -0.0012149811)
+mesh = SubResource("TorusMesh_psit6")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.89743555, 0.44114563, 0, -0.44114563, 0.89743555, -0.14457357, 0.9511317, 1.7354553)

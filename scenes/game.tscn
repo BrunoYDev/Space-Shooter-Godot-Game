@@ -1,0 +1,156 @@
+[gd_scene load_steps=13 format=3 uid="uid://b7t0qxtsle5vh"]
+
+[ext_resource type="PackedScene" uid="uid://d4iwvjm1uh02n" path="res://scenes/player.tscn" id="1_uwrxv"]
+[ext_resource type="Script" uid="uid://c8iemgjird2nj" path="res://scenes/game.gd" id="1_yqjtg"]
+[ext_resource type="AudioStream" uid="uid://dryteuo1hqbbg" path="res://audio/spaceship.wav" id="3_lnu2h"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_uwrxv"]
+sky_top_color = Color(0.91481036, 0.15003315, 0.42492476, 1)
+sky_horizon_color = Color(0.69987994, 0.5009357, 0.5606586, 1)
+ground_horizon_color = Color(0.69987994, 0.5009357, 0.5606586, 1)
+
+[sub_resource type="Sky" id="Sky_yqjtg"]
+sky_material = SubResource("ProceduralSkyMaterial_uwrxv")
+
+[sub_resource type="Environment" id="Environment_lnu2h"]
+background_mode = 2
+sky = SubResource("Sky_yqjtg")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="Shader" id="Shader_lnu2h"]
+code = "// NOTE: Shader automatically converted from Godot Engine 4.5.1.stable's StandardMaterial3D.
+
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec4 albedo : source_color;
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform ivec2 albedo_texture_size;
+uniform float point_size : hint_range(0.1, 128.0, 0.1);
+
+uniform float roughness : hint_range(0.0, 1.0);
+uniform sampler2D texture_metallic : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform vec4 metallic_texture_channel;
+uniform sampler2D texture_roughness : hint_roughness_r, filter_linear_mipmap, repeat_enable;
+
+uniform float specular : hint_range(0.0, 1.0, 0.01);
+uniform float metallic : hint_range(0.0, 1.0, 0.01);
+
+uniform vec3 uv1_scale;
+uniform vec3 uv1_offset;
+uniform vec3 uv2_scale;
+uniform vec3 uv2_offset;
+
+uniform sampler2D noise_texture;
+
+void vertex() {
+	UV = UV * uv1_scale.xy + uv1_offset.xy;
+	float noise_sample = texture(noise_texture, UV).r;
+	VERTEX += vec3(0,noise_sample * 0.5,0);
+}
+
+void fragment() {
+	vec2 base_uv = UV;
+
+	vec4 albedo_tex = texture(texture_albedo, base_uv);
+	ALBEDO = albedo.rgb * albedo_tex.rgb;
+
+	float metallic_tex = dot(texture(texture_metallic, base_uv), metallic_texture_channel);
+	METALLIC = metallic_tex * metallic;
+	SPECULAR = specular;
+
+	vec4 roughness_texture_channel = vec4(1.0, 0.0, 0.0, 0.0);
+	float roughness_tex = dot(texture(texture_roughness, base_uv), roughness_texture_channel);
+	ROUGHNESS = roughness_tex * roughness;
+}
+"
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_lnu2h"]
+frequency = 0.006
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_lbhrr"]
+noise = SubResource("FastNoiseLite_lnu2h")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lbhrr"]
+render_priority = 0
+shader = SubResource("Shader_lnu2h")
+shader_parameter/albedo = Color(0.58431375, 0.38039216, 0.09411765, 1)
+shader_parameter/albedo_texture_size = Vector2i(0, 0)
+shader_parameter/point_size = 1.0
+shader_parameter/roughness = 1.0
+shader_parameter/metallic_texture_channel = Vector4(1, 0, 0, 0)
+shader_parameter/specular = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/uv1_scale = Vector3(1, 1, 1)
+shader_parameter/uv1_offset = Vector3(0, 0, 0)
+shader_parameter/uv2_scale = Vector3(1, 1, 1)
+shader_parameter/uv2_offset = Vector3(0, 0, 0)
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_lbhrr")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_yqjtg"]
+material = SubResource("ShaderMaterial_lbhrr")
+size = Vector2(120, 120)
+subdivide_width = 100
+subdivide_depth = 100
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lnu2h"]
+size = Vector3(1, 1, 6.5908203)
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_yqjtg")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_lnu2h")
+
+[node name="Player" parent="." instance=ExtResource("1_uwrxv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23169005, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.426748, -2, -16.31772)
+mesh = SubResource("PlaneMesh_yqjtg")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.966846, -0.19292456, 0.16729924, 0.009522185, 0.6819319, 0.7313537, -0.25518277, -0.70551336, 0.6611602, 1.5681067, 6.5, 3.4143684)
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Lasers" type="Node3D" parent="."]
+
+[node name="Timers" type="Node" parent="."]
+
+[node name="Meteor_Timer" type="Timer" parent="Timers"]
+process_callback = 0
+wait_time = 0.5
+autostart = true
+
+[node name="Obstacle_Timer" type="Timer" parent="Timers"]
+wait_time = 2.0
+autostart = true
+
+[node name="Background_Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_lnu2h")
+volume_db = -10.0
+autoplay = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.098225, 0, 0)
+shape = SubResource("BoxShape3D_lnu2h")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="StaticBody3D2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7026415, 0, 0)
+shape = SubResource("BoxShape3D_lnu2h")
+
+[connection signal="shoot_laser" from="Player" to="." method="_on_player_shoot_laser"]
+[connection signal="timeout" from="Timers/Meteor_Timer" to="." method="_on_meteor_timer_timeout"]
+[connection signal="timeout" from="Timers/Obstacle_Timer" to="." method="_on_obstacle_timer_timeout"]
